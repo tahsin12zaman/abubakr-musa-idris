@@ -74,23 +74,25 @@ export function AudioProvider({ children }: AudioProviderProps) {
     audio.playbackRate = playbackRate;
     audio.load();
 
-    const finishLoading = () => {
+    const applyStartTime = () => {
       const safeStart = Math.min(
         Math.max(startAt, 0),
         Number.isFinite(audio.duration) ? audio.duration : recitation.duration,
       );
 
       audio.currentTime = safeStart;
-
-      if (shouldPlay) {
-        void audio.play().catch(() => setIsPlaying(false));
-      }
     };
 
     if (audio.readyState >= 1) {
-      finishLoading();
+      applyStartTime();
     } else {
-      audio.addEventListener("loadedmetadata", finishLoading, { once: true });
+      audio.addEventListener("loadedmetadata", applyStartTime, { once: true });
+    }
+
+    // Start playback directly inside the user's click event. Waiting for
+    // loadedmetadata first can cause browsers to reject play() as autoplay.
+    if (shouldPlay) {
+      void audio.play().catch(() => setIsPlaying(false));
     }
   }
 
