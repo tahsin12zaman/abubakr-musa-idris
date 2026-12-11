@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { person } from "@/content/person";
+import { answerFromSiteKnowledge } from "@/lib/chat-knowledge";
 
 export async function POST(request: Request) {
   try {
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
         { error: "A message is required." },
         { status: 400 }
       );
+    }
+
+    const verifiedReply = answerFromSiteKnowledge(message);
+
+    if (verifiedReply) {
+      return NextResponse.json(verifiedReply);
     }
 
     const ai = new GoogleGenAI({ apiKey });
@@ -47,6 +54,7 @@ Your role is to answer questions about:
 - Available recitations
 - Contacting the teacher
 - How to use this website
+- Basic surah metadata supplied by this website
 
 Approved information about the teacher:
 Name: ${person.name}
@@ -74,6 +82,7 @@ Rules:
 - Do not issue fatwas or religious rulings.
 - Direct serious religious questions to a qualified scholar.
 - Do not answer unrelated general-knowledge questions in detail.
+- Do not guess Qur'an metadata. Verified surah questions are handled separately.
 - Humor handling will be added later.
         `,
       },
@@ -83,7 +92,7 @@ Rules:
       response.text?.trim() ||
       "I’m sorry, but I couldn’t produce a response.";
 
-    return NextResponse.json({ reply });
+    return NextResponse.json({ text: reply });
   } catch (error) {
     console.error("Chat API error:", error);
 

@@ -4,6 +4,10 @@ export type Recitation = {
   audio: string;
   duration: number;
   waveform: number[];
+  // Set both fields only when the recording is confirmed to contain the
+  // complete surah. Partial or unidentified recordings should omit them.
+  surahNumber?: number;
+  isFullSurah?: boolean;
 };
 
 export const recitations: Recitation[] = [

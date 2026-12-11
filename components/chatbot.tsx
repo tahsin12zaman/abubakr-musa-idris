@@ -1,76 +1,41 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { person } from "@/content/person";
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
+
+import { useAudio } from "@/components/audio-provider";
+import { recitations } from "@/content/recitations";
+import type { ChatReply } from "@/lib/chat-types";
 
 type Message = {
   id: number;
   sender: "user" | "bot";
-  text: string;
+  reply: ChatReply;
 };
 
 const initialMessages: Message[] = [
   {
     id: 1,
     sender: "bot",
-    text: "Assalamu Alaikum! I’m Sheikh Chatbot. I’m happy to be of assistance.",
+    reply: {
+      text: "Assalamu Alaikum! I’m Sheikh Chatbot. I’m happy to be of assistance.",
+    },
   },
 ];
 
-function createReply(message: string): string {
-  const query = message.toLowerCase().trim();
-
-  if (
-    query.includes("who are you") ||
-    query.includes("what are you") ||
-    query.includes("your name")
-  ) {
-    return "I’m Sheikh Chatbot, the assistant for this website. I’m happy to be of assistance.";
-  }
-
-  if (
-    query.includes("who is he") ||
-    query.includes("teacher") ||
-    query.includes("about him") ||
-    query.includes(person.name.toLowerCase())
-  ) {
-    return person.introduction;
-  }
-
-  if (
-    query.includes("book") ||
-    query.includes("trial") ||
-    query.includes("class")
-  ) {
-    return "You can arrange a trial class from the Book a trial page.";
-  }
-
-  if (
-    query.includes("recitation") ||
-    query.includes("audio") ||
-    query.includes("listen")
-  ) {
-    return "You can listen to the available recordings on the Recitations page.";
-  }
-
-  if (
-    query === "hi" ||
-    query === "hello" ||
-    query.includes("assalamu alaikum") ||
-    query.includes("salam")
-  ) {
-    return "Wa Alaikum Assalam! How may I be of assistance?";
-  }
-
-  return "I don’t have information about that yet. I can currently help with information about the teacher, trial classes and recitations.";
-}
-
 export function Chatbot() {
+  const { currentRecitation, isPlaying, playRecitation } = useAudio();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const message = input.trim();
@@ -82,17 +47,47 @@ export function Chatbot() {
     const userMessage: Message = {
       id: Date.now(),
       sender: "user",
-      text: message,
+      reply: { text: message },
     };
 
-    const botMessage: Message = {
-      id: Date.now() + 1,
-      sender: "bot",
-      text: createReply(message),
-    };
-
-    setMessages((current) => [...current, userMessage, botMessage]);
+    setMessages((current) => [...current, userMessage]);
     setInput("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      const data = await response.json();
+
+      const reply: ChatReply = response.ok
+        ? data
+        : {
+            text:
+              data.error ||
+              "I’m sorry, but I’m temporarily unable to answer that.",
+          };
+
+      setMessages((current) => [
+        ...current,
+        { id: Date.now() + 1, sender: "bot", reply },
+      ]);
+    } catch {
+      setMessages((current) => [
+        ...current,
+        {
+          id: Date.now() + 1,
+          sender: "bot",
+          reply: {
+            text: "I’m sorry, but I’m temporarily unable to connect.",
+          },
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -128,9 +123,57 @@ export function Chatbot() {
                     : "max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-md bg-white/10 px-4 py-3 text-sm leading-6 text-neutral-200"
                 }
               >
-                {message.text}
+                <p className="whitespace-pre-line">{message.reply.text}</p>
+
+                {message.sender === "bot" && message.reply.link && (
+                  <Link
+                    href={message.reply.link.href}
+                    className="mt-2 inline-flex font-semibold text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 hover:text-emerald-200"
+                  >
+                    {message.reply.link.label}
+                  </Link>
+                )}
+
+                {message.sender === "bot" && message.reply.audio && (() => {
+                  const recitation = recitations.find(
+                    (item) => item.id === message.reply.audio?.recitationId,
+                  );
+
+                  if (!recitation) return null;
+
+                  const playing =
+                    currentRecitation?.id === recitation.id && isPlaying;
+
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => playRecitation(recitation)}
+                      className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-emerald-400/20 bg-neutral-950/70 p-3 text-left transition hover:border-emerald-400/40"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-neutral-950">
+                        {playing ? "Ⅱ" : "▶"}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-white">
+                          {message.reply.audio.title}
+                        </span>
+                        <span className="text-[11px] text-neutral-400">
+                          {playing ? "Playing" : "Play complete recitation"}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })()}
               </div>
             ))}
+
+            {isLoading && (
+              <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white/10 px-4 py-3 text-sm text-neutral-400">
+                Thinking…
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
           </div>
 
           <form
@@ -149,8 +192,9 @@ export function Chatbot() {
 
               <button
                 type="submit"
+                disabled={isLoading}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400 font-semibold text-neutral-950 transition hover:bg-emerald-300"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-400 font-semibold text-neutral-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ↑
               </button>
