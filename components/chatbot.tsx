@@ -26,6 +26,7 @@ const initialMessages: Message[] = [
 export function Chatbot() {
   const { currentRecitation, isPlaying, playRecitation } = useAudio();
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [isLoading, setIsLoading] = useState(false);
@@ -93,7 +94,13 @@ export function Chatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {isOpen && (
-        <section className="mb-4 flex h-[500px] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 text-white shadow-2xl">
+        <section
+          className={`mb-4 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 text-white shadow-2xl transition-[width,height] duration-300 ease-out motion-reduce:transition-none ${
+            isExpanded
+              ? "h-[calc(100dvh-7rem)] w-[calc(100vw-2.5rem)] sm:h-[min(78vh,720px)] sm:w-[min(75vw,1100px)]"
+              : "h-[500px] w-[calc(100vw-2.5rem)] max-w-sm"
+          }`}
+        >
           <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
               <h2 className="font-semibold">Sheikh Chatbot</h2>
@@ -103,14 +110,27 @@ export function Chatbot() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close chat"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-neutral-400 transition hover:bg-white/10 hover:text-white"
-            >
-              ×
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIsExpanded((current) => !current)}
+                aria-label={isExpanded ? "Minimize chat" : "Maximize chat"}
+                title={isExpanded ? "Minimize" : "Maximize"}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-neutral-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+              >
+                <span aria-hidden="true">{isExpanded ? "↙" : "↗"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close chat"
+                title="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-neutral-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+              >
+                ×
+              </button>
+            </div>
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
