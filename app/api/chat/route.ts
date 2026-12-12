@@ -286,8 +286,9 @@ Rules:
     console.error("Chat API error:", error);
 
     return NextResponse.json(
-      { error: "The chatbot is temporarily unavailable." },
-      { status: 500 }
+      {
+        text: "I’m not quite sure what you mean. Could you rephrase that or add a little more detail?",
+      },
     );
   }
 }
