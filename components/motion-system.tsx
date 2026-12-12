@@ -19,17 +19,37 @@ export function MotionSystem({ children }: MotionSystemProps) {
     );
 
     if (reducedMotion || !("IntersectionObserver" in window)) {
-      revealElements.forEach((element) =>
-        element.setAttribute("data-revealed", "true"),
-      );
+      if (!reducedMotion) {
+        revealElements.forEach((element) => {
+          element.animate([{ opacity: 1, transform: "none" }], {
+            duration: 0,
+            fill: "forwards",
+          });
+        });
+      }
       return;
     }
 
+    const revealAnimations: Animation[] = [];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          entry.target.setAttribute("data-revealed", "true");
+          const element = entry.target as HTMLElement;
+          const index = revealElements.indexOf(element);
+          const animation = element.animate(
+            [
+              { opacity: 0, transform: "translateY(24px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            {
+              duration: 700,
+              delay: Math.min(Math.max(index, 0) % 4, 3) * 90,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards",
+            },
+          );
+          revealAnimations.push(animation);
           observer.unobserve(entry.target);
         });
       },
@@ -59,7 +79,6 @@ export function MotionSystem({ children }: MotionSystemProps) {
       frame = window.requestAnimationFrame(updateParallax);
     };
 
-    updateParallax();
     window.addEventListener("scroll", requestParallax, { passive: true });
     window.addEventListener("resize", requestParallax);
 
@@ -90,6 +109,7 @@ export function MotionSystem({ children }: MotionSystemProps) {
 
     return () => {
       observer.disconnect();
+      revealAnimations.forEach((animation) => animation.cancel());
       window.removeEventListener("scroll", requestParallax);
       window.removeEventListener("resize", requestParallax);
       if (frame) window.cancelAnimationFrame(frame);
