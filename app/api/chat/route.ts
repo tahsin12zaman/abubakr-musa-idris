@@ -42,6 +42,66 @@ function parseIntent(text: string): ChatIntent | null {
   }
 }
 
+function numberWord(value: string) {
+  const words: Record<string, number> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+  };
+
+  return words[value] ?? Number(value);
+}
+
+function validateNumericIntent(intent: ChatIntent, message: string): ChatIntent {
+  const query = message
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const numericToken = "(?:\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty)";
+  const firstPattern = new RegExp(
+    `\\b(?:first|1st)\\s+(${numericToken})\\s+(?:surahs?|chapters?)\\b`,
+  );
+  const firstMatch = query.match(firstPattern);
+
+  if (firstMatch) {
+    return {
+      ...intent,
+      intent: "surah_list",
+      start: 1,
+      end: Math.min(114, numberWord(firstMatch[1])),
+      surahNumber: undefined,
+    };
+  }
+
+  const rangePattern = new RegExp(
+    `\\b(${numericToken})(?:st|nd|rd|th)?\\s+(?:to|through|thru|until|-)\\s+(${numericToken})(?:st|nd|rd|th)?\\b`,
+  );
+  const rangeMatch = query.match(rangePattern);
+
+  if (rangeMatch && /(surah|chapter)/.test(query)) {
+    return {
+      ...intent,
+      intent: "surah_list",
+      start: Math.min(114, Math.max(1, numberWord(rangeMatch[1]))),
+      end: Math.min(114, Math.max(1, numberWord(rangeMatch[2]))),
+      surahNumber: undefined,
+    };
+  }
+
+  return intent;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -112,7 +172,10 @@ the surahNumber. Never answer the question yourself; only classify it.
           },
         });
 
-        const intent = parseIntent(intentResponse.text ?? "");
+        const parsedIntent = parseIntent(intentResponse.text ?? "");
+        const intent = parsedIntent
+          ? validateNumericIntent(parsedIntent, message)
+          : null;
         verifiedReply = intent ? answerFromIntent(intent) : null;
       } catch (error) {
         console.error("Chat intent error:", error);
