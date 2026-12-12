@@ -28,6 +28,23 @@ function safeHistory(value: unknown): HistoryItem[] {
     .map((item) => ({ ...item, text: item.text.slice(0, 800) }));
 }
 
+function containsDisallowedLanguage(value: string) {
+  const normalized = value
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[@4]/g, "a")
+    .replace(/[!1|]/g, "i")
+    .replace(/3/g, "e")
+    .replace(/0/g, "o")
+    .replace(/\$/g, "s");
+  const words = normalized.replace(/[^a-z]+/g, " ");
+
+  return (
+    /\b(?:fuck(?:ed|er|ers|ing|s)?|motherfuck(?:er|ers|ing)?|shit(?:head|heads|ty|ting|s)?|bullshit|bitch(?:es|ing|y)?|asshole(?:s)?|bastard(?:s)?|cunt(?:s)?)\b/.test(words) ||
+    /f[^a-z]*u[^a-z]*c[^a-z]*k|s[^a-z]*h[^a-z]*i[^a-z]*t|b[^a-z]*i[^a-z]*t[^a-z]*c[^a-z]*h/.test(normalized)
+  );
+}
+
 function parseIntent(text: string): ChatIntent | null {
   try {
     const cleaned = text
@@ -113,6 +130,12 @@ export async function POST(request: Request) {
         { error: "A message is required." },
         { status: 400 }
       );
+    }
+
+    if (containsDisallowedLanguage(message)) {
+      return NextResponse.json({
+        text: "Let’s keep the conversation respectful and halal. I’m happy to help when the question is phrased without vulgar or abusive language.",
+      });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
