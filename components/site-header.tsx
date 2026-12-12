@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { SiteSearch } from "@/components/site-search";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
   { href: "/", label: "Home" },
@@ -17,7 +18,7 @@ export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-2xl">
+    <header className="site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-2xl">
       <nav
         aria-label="Primary navigation"
         className="mx-auto max-w-6xl px-6"
@@ -44,6 +45,7 @@ export function SiteHeader() {
           ))}
 
           <SiteSearch />
+          <ThemeToggle />
         </div>
 
         <button
@@ -82,6 +84,7 @@ export function SiteHeader() {
               <div className="pt-2">
                 <SiteSearch />
               </div>
+              <ThemeToggle />
             </div>
           </div>
         </div>
