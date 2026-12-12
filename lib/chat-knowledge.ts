@@ -253,13 +253,30 @@ export function answerFromSiteKnowledge(message: string): ChatReply | null {
     return { text: "The Qur’an has 114 surahs." };
   }
 
-  const firstCount = query.match(/first (\d{1,3}|ten|twenty) (surah|surahs|chapter|chapters)/);
+  // Resolve list/count wording before single-surah ordinals. Without this,
+  // "the 1st 10 surahs" can be mistaken for a request about Surah 1.
+  const countWords: Record<string, number> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+  };
+  const firstCount = query.match(
+    /\b(?:first|1st)\s+(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty)\s+(?:surahs?|chapters?)\b/,
+  );
   if (firstCount) {
-    const count = firstCount[1] === "ten"
-      ? 10
-      : firstCount[1] === "twenty"
-        ? 20
-        : Math.min(Number(firstCount[1]), 114);
+    const parsedCount = countWords[firstCount[1]] ?? Number(firstCount[1]);
+    const count = Math.min(Math.max(parsedCount, 1), 114);
     const names = surahs
       .slice(0, count)
       .map((surah) => `${surah.number}. ${surah.transliteration}`)
