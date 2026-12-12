@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { CSSProperties, useState } from "react";
 
 import { AudioWaveform } from "@/components/audio-waveform";
 import { useAudio } from "@/components/audio-provider";
@@ -9,10 +10,12 @@ import { formatTime } from "@/lib/format-time";
 
 type RecitationPlayerProps = {
   recitation: Recitation;
+  detailed?: boolean;
 };
 
 export function RecitationPlayer({
   recitation,
+  detailed = false,
 }: RecitationPlayerProps) {
   const {
     currentRecitation,
@@ -74,7 +77,9 @@ export function RecitationPlayer({
   return (
     <article
       id={recitation.id}
-      className="group rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.025] p-6 shadow-xl shadow-black/10 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/25"
+      data-reveal
+      style={{ viewTransitionName: `recitation-${recitation.id}` } as CSSProperties}
+      className="motion-card group rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.025] p-6 shadow-xl shadow-black/10 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/25"
     >
       <div className="flex items-center gap-4">
         <button
@@ -181,6 +186,16 @@ export function RecitationPlayer({
           </select>
         </div>
       </div>
+
+      {!detailed && (
+        <Link
+          href={`/recitations/${recitation.id}`}
+          className="animated-link mt-5 inline-flex text-sm font-medium text-emerald-300 hover:text-emerald-200"
+        >
+          Open details
+          <span className="ml-1" aria-hidden="true">↗</span>
+        </Link>
+      )}
     </article>
   );
 }

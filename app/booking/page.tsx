@@ -10,7 +10,7 @@ export default function BookingPage() {
 
   return (
     <main className="min-h-screen bg-neutral-950 px-6 pb-20 pt-32 text-white">
-      <section className="mx-auto max-w-3xl">
+      <section data-reveal className="mx-auto max-w-3xl">
         <p className="text-sm font-medium uppercase tracking-[0.3em] text-emerald-400">
           Trial class
         </p>
@@ -24,7 +24,7 @@ export default function BookingPage() {
           learning goals and suitable class times.
         </p>
 
-        <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8">
+        <div data-reveal className="motion-card mt-10 rounded-3xl border border-white/10 bg-white/5 p-8">
           <h2 className="text-2xl font-semibold">Book through messaging</h2>
 
           <p className="mt-3 text-neutral-400">
@@ -36,7 +36,8 @@ export default function BookingPage() {
             <Link
               href={whatsappLink}
               target="_blank"
-              className="rounded-full bg-emerald-400 px-6 py-3 font-medium text-neutral-950 transition hover:bg-emerald-300"
+              data-magnetic
+              className="magnetic pressable rounded-full bg-emerald-400 px-6 py-3 font-medium text-neutral-950 transition hover:bg-emerald-300"
             >
               Book on WhatsApp
             </Link>
@@ -44,7 +45,8 @@ export default function BookingPage() {
             <Link
               href={person.links.telegram}
               target="_blank"
-              className="rounded-full border border-white/15 px-6 py-3 font-medium transition hover:bg-white/10"
+              data-magnetic
+              className="magnetic pressable rounded-full border border-white/15 px-6 py-3 font-medium transition hover:bg-white/10"
             >
               Message on Telegram
             </Link>

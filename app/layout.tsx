@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AudioProvider } from "@/components/audio-provider";
 import { AudioMiniPlayer } from "@/components/audio-mini-player";
 import { Chatbot } from "@/components/chatbot";
+import { MotionSystem } from "@/components/motion-system";
 import { SiteHeader } from "@/components/site-header";
 
 import "./globals.css";
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AudioProvider>
           <SiteHeader />
-          {children}
+          <MotionSystem>
+            {children}
+          </MotionSystem>
           <AudioMiniPlayer />
           <Chatbot />
         </AudioProvider>

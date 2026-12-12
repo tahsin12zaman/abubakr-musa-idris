@@ -7,7 +7,7 @@ export default function RecitationsPage() {
     <main className="min-h-screen bg-neutral-950 px-6 pb-32 pt-32 text-white">
       <SharedRecitationLoader />
 
-      <section className="mx-auto max-w-5xl">
+      <section data-reveal className="mx-auto max-w-5xl">
         <p className="text-sm font-medium uppercase tracking-[0.3em] text-emerald-400">
           Listen
         </p>
@@ -24,7 +24,7 @@ export default function RecitationsPage() {
           {recitations.length} recordings · Continuous playback enabled
         </p>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="stagger-grid mt-12 grid gap-5 md:grid-cols-2">
           {recitations.map((recitation) => (
             <RecitationPlayer
               key={recitation.id}
