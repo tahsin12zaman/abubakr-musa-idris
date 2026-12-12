@@ -56,10 +56,15 @@ export function Chatbot() {
     setIsLoading(true);
 
     try {
+      const history = messages.slice(-8).map((item) => ({
+        role: item.sender === "user" ? "user" : "assistant",
+        text: item.reply.text,
+      }));
+
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, history }),
       });
       const data = await response.json();
 
