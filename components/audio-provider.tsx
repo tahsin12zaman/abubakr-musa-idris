@@ -51,6 +51,13 @@ export function AudioProvider({ children }: AudioProviderProps) {
   const [sleepTimerEnd, setSleepTimerEnd] = useState<number | null>(null);
   const [sleepTimerRemaining, setSleepTimerRemaining] = useState(0);
 
+  useEffect(() => {
+    document.documentElement.dataset.audioPlaying = String(isPlaying);
+    return () => {
+      delete document.documentElement.dataset.audioPlaying;
+    };
+  }, [isPlaying]);
+
   const currentIndex = currentRecitation
     ? recitations.findIndex((item) => item.id === currentRecitation.id)
     : -1;

@@ -1,9 +1,12 @@
 import Image from "next/image";
 import { person } from "@/content/person";
+import { ImmersiveLayer } from "@/components/immersive-layer";
 
 export default function Home() {
   return (
     <main className="site-page relative min-h-screen overflow-hidden pt-20">
+      <ImmersiveLayer />
+      <div className="cinematic-opening" aria-hidden="true" />
       <div className="ambient-light ambient-light-one" data-parallax="0.04" />
       <div className="ambient-light ambient-light-two" data-parallax="-0.025" />
       <div className="geometric-field" aria-hidden="true" />
@@ -49,7 +52,7 @@ export default function Home() {
           </div>
 
           <div data-reveal data-parallax="0.025" className="parallax-layer bento-portrait lg:col-span-5">
-            <div className="portrait-frame relative mx-auto aspect-square w-full max-w-lg overflow-hidden rounded-[2.5rem]">
+            <div data-tilt className="portrait-frame depth-card relative mx-auto aspect-square w-full max-w-lg overflow-hidden rounded-[2.5rem]">
               <Image
                 src="/profile-placeholder.svg"
                 alt={`Placeholder portrait of ${person.name}`}
@@ -57,13 +60,28 @@ export default function Home() {
                 priority
                 className="object-cover"
               />
+              <div className="hero-geometry" aria-hidden="true">
+                <span /><span /><span />
+              </div>
             </div>
           </div>
           <div data-reveal className="glass-panel bento-facts grid gap-3 p-5 sm:grid-cols-3 lg:col-span-5">
-            <div className="fact-tile"><span>01</span><strong>Proper Tajweed</strong></div>
-            <div className="fact-tile"><span>02</span><strong>Children &amp; adults</strong></div>
-            <div className="fact-tile"><span>03</span><strong>Online classes</strong></div>
+            <div data-tilt className="fact-tile depth-card"><span>01</span><strong>Proper Tajweed</strong></div>
+            <div data-tilt className="fact-tile depth-card"><span>02</span><strong>Children &amp; adults</strong></div>
+            <div data-tilt className="fact-tile depth-card"><span>03</span><strong>Online classes</strong></div>
           </div>
+        </div>
+      </section>
+
+      <section className="story-section relative mx-auto max-w-7xl px-6 pb-28 lg:px-8">
+        <div data-reveal className="mb-10 max-w-2xl">
+          <p className="text-sm font-medium uppercase tracking-[0.3em] text-emerald-400">The journey</p>
+          <h2 className="variable-heading mt-4 text-4xl font-semibold tracking-tight sm:text-6xl">From first letter to confident recitation.</h2>
+        </div>
+        <div className="story-track">
+          <article data-reveal className="story-panel"><div data-tilt className="glass-panel depth-card h-full p-8"><span>01</span><h3>Listen</h3><p>Begin by hearing clear, measured recitation and recognising each sound.</p></div></article>
+          <article data-reveal className="story-panel"><div data-tilt className="glass-panel depth-card h-full p-8"><span>02</span><h3>Refine</h3><p>Strengthen Makharij, Tajweed and rhythm through focused guidance.</p></div></article>
+          <article data-reveal className="story-panel"><div data-tilt className="glass-panel depth-card h-full p-8"><span>03</span><h3>Recite</h3><p>Build the confidence to recite with care, clarity and Tartil.</p></div></article>
         </div>
       </section>
 

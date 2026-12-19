@@ -82,6 +82,40 @@ export function MotionSystem({ children }: MotionSystemProps) {
     window.addEventListener("scroll", requestParallax, { passive: true });
     window.addEventListener("resize", requestParallax);
 
+    const pointerMove = (event: PointerEvent) => {
+      document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`);
+    };
+    window.addEventListener("pointermove", pointerMove, { passive: true });
+
+    const tiltElements = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-tilt]"),
+    );
+    const tiltCleanups = tiltElements.map((element) => {
+      const tilt = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") return;
+        const rect = element.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        element.style.setProperty("--tilt-x", `${(-y * 5).toFixed(2)}deg`);
+        element.style.setProperty("--tilt-y", `${(x * 6).toFixed(2)}deg`);
+        element.style.setProperty("--depth-x", `${(x * 12).toFixed(2)}px`);
+        element.style.setProperty("--depth-y", `${(y * 12).toFixed(2)}px`);
+      };
+      const resetTilt = () => {
+        element.style.setProperty("--tilt-x", "0deg");
+        element.style.setProperty("--tilt-y", "0deg");
+        element.style.setProperty("--depth-x", "0px");
+        element.style.setProperty("--depth-y", "0px");
+      };
+      element.addEventListener("pointermove", tilt);
+      element.addEventListener("pointerleave", resetTilt);
+      return () => {
+        element.removeEventListener("pointermove", tilt);
+        element.removeEventListener("pointerleave", resetTilt);
+      };
+    });
+
     const magneticElements = Array.from(
       document.querySelectorAll<HTMLElement>("[data-magnetic]"),
     );
@@ -112,8 +146,10 @@ export function MotionSystem({ children }: MotionSystemProps) {
       revealAnimations.forEach((animation) => animation.cancel());
       window.removeEventListener("scroll", requestParallax);
       window.removeEventListener("resize", requestParallax);
+      window.removeEventListener("pointermove", pointerMove);
       if (frame) window.cancelAnimationFrame(frame);
       cleanups.forEach((cleanup) => cleanup());
+      tiltCleanups.forEach((cleanup) => cleanup());
     };
   }, [pathname]);
 
